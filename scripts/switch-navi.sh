@@ -44,16 +44,16 @@ esac
 navi_color() {
     case "$1" in
         rockman)   echo -n $'\033[38;2;74;144;217m'  ;;
-        roll)      echo -n $'\033[95m'  ;;
-        blues)     echo -n $'\033[91m'  ;;
-        gutsman)   echo -n $'\033[33m'  ;;
-        forte)     echo -n $'\033[35m'  ;;
-        glide)     echo -n $'\033[92m'  ;;
-        numberman) echo -n $'\033[36m'  ;;
-        searchman) echo -n $'\033[32m'  ;;
-        kernel)    echo -n $'\033[31m'  ;;
-        shadowman) echo -n $'\033[90m'  ;;
-        *)         echo -n $'\033[96m'  ;;
+        roll)      echo -n $'\033[38;2;232;85;154m'  ;;
+        blues)     echo -n $'\033[38;2;204;17;0m'    ;;
+        gutsman)   echo -n $'\033[38;2;212;135;44m'  ;;
+        forte)     echo -n $'\033[38;2;85;0;153m'    ;;
+        glide)     echo -n $'\033[38;2;0;170;204m'   ;;
+        numberman) echo -n $'\033[38;2;204;136;0m'   ;;
+        searchman) echo -n $'\033[38;2;45;125;45m'   ;;
+        kernel)    echo -n $'\033[38;2;170;34;34m'   ;;
+        shadowman) echo -n $'\033[38;2;68;68;102m'   ;;
+        *)         echo -n $'\033[38;2;74;144;217m'  ;;
     esac
 }
 
@@ -76,16 +76,16 @@ navi_label() {
 navi_face() {
     case "$1" in
         rockman)   echo -n "(・ω・)ノ"    ;;
-        roll)      echo -n "(◕‿◕)"       ;;
+        roll)      echo -n "(≧◡≦)"       ;;
         blues)     echo -n "(-_-)"       ;;
         gutsman)   echo -n "(ง'̀-'́)ง" ;;
-        forte)     echo -n "(>_<)"       ;;
+        forte)     echo -n "(¬ω¬)"       ;;
         glide)     echo -n "(^-^)/"      ;;
-        numberman) echo -n "(0_0)"       ;;
-        searchman) echo -n "(ò_ó)"       ;;
+        numberman) echo -n "(°▽°)"       ;;
+        searchman) echo -n "(ó_ò)"       ;;
         kernel)    echo -n "(•̀ω•́)"   ;;
-        shadowman) echo -n "(¬_¬)"       ;;
-        *)         echo -n "(^_^)"       ;;
+        shadowman) echo -n "(ー_ー)"      ;;
+        *)         echo -n "(・ω・)ノ"    ;;
     esac
 }
 

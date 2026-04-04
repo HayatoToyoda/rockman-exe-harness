@@ -5,31 +5,30 @@ RESET=$'\033[0m'
 BOLD=$'\033[1m'
 DIM=$'\033[2m'
 
-# ── ナビ定義 ────────────────────────────────────────────
-# 書式: NAVI_<KEY>="表示名|顔文字|ANSIカラーコード"
-declare -A NAVI_DATA
-NAVI_DATA[rockman]="ロックマン|(・ω・)ノ|$'\033[38;2;74;144;217m'"
-NAVI_DATA[roll]="ロール|(◕‿◕)|$'\033[95m'"
-NAVI_DATA[blues]="ブルース|(-_-)|$'\033[91m'"
-NAVI_DATA[gutsman]="ガッツマン|(ง'̀-'́)ง|$'\033[33m'"
-NAVI_DATA[forte]="フォルテ|(>_<)|$'\033[35m'"
-NAVI_DATA[glide]="グライド|(^-^)/|$'\033[92m'"
-NAVI_DATA[numberman]="ナンバーマン|(0_0)|$'\033[36m'"
-NAVI_DATA[searchman]="サーチマン|(ò_ó)|$'\033[32m'"
-NAVI_DATA[kernel]="カーネル|(•̀ω•́)|$'\033[31m'"
-NAVI_DATA[shadowman]="シャドーマン|(¬_¬)|$'\033[90m'"
+# ── ナビ定義（原作カラー準拠） ────────────────────────────
+# カラーコード: RGB ANSI エスケープ \033[38;2;R;G;Bm
+# ロックマン  #4A90D9  →  74,144,217
+# ロール     #E8559A  → 232, 85,154
+# ブルース   #CC1100  → 204, 17,  0
+# ガッツマン  #D4872C  → 212,135, 44
+# フォルテ   #550099  →  85,  0,153
+# グライド   #00AACC  →   0,170,204
+# ナンバーマン #CC8800  → 204,136,  0
+# サーチマン  #2D7D2D  →  45,125, 45
+# カーネル   #AA2222  → 170, 34, 34
+# シャドーマン #444466  →  68, 68,102
 
-# インライン定義（bash 3.x 互換用フォールバック）
+# インライン定義（bash 3.x 互換）
 ROCKMAN_COLOR=$'\033[38;2;74;144;217m'
-ROLL_COLOR=$'\033[95m'
-BLUES_COLOR=$'\033[91m'
-GUTSMAN_COLOR=$'\033[33m'
-FORTE_COLOR=$'\033[35m'
-GLIDE_COLOR=$'\033[92m'
-NUMBERMAN_COLOR=$'\033[36m'
-SEARCHMAN_COLOR=$'\033[32m'
-KERNEL_COLOR=$'\033[31m'
-SHADOWMAN_COLOR=$'\033[90m'
+ROLL_COLOR=$'\033[38;2;232;85;154m'
+BLUES_COLOR=$'\033[38;2;204;17;0m'
+GUTSMAN_COLOR=$'\033[38;2;212;135;44m'
+FORTE_COLOR=$'\033[38;2;85;0;153m'
+GLIDE_COLOR=$'\033[38;2;0;170;204m'
+NUMBERMAN_COLOR=$'\033[38;2;204;136;0m'
+SEARCHMAN_COLOR=$'\033[38;2;45;125;45m'
+KERNEL_COLOR=$'\033[38;2;170;34;34m'
+SHADOWMAN_COLOR=$'\033[38;2;68;68;102m'
 
 # ── ヘルパー関数 ─────────────────────────────────────────
 navi_color() {
@@ -70,16 +69,16 @@ navi_face() {
     local key="$1"
     case "$key" in
         rockman)   echo -n "(・ω・)ノ"     ;;
-        roll)      echo -n "(◕‿◕)"        ;;
+        roll)      echo -n "(≧◡≦)"        ;;
         blues)     echo -n "(-_-)"        ;;
         gutsman)   echo -n "(ง'̀-'́)ง"  ;;
-        forte)     echo -n "(>_<)"        ;;
+        forte)     echo -n "(¬ω¬)"        ;;
         glide)     echo -n "(^-^)/"       ;;
-        numberman) echo -n "(0_0)"        ;;
-        searchman) echo -n "(ò_ó)"        ;;
+        numberman) echo -n "(°▽°)"        ;;
+        searchman) echo -n "(ó_ò)"        ;;
         kernel)    echo -n "(•̀ω•́)"    ;;
-        shadowman) echo -n "(¬_¬)"        ;;
-        *)         echo -n "(^_^)"        ;;
+        shadowman) echo -n "(ー_ー)"       ;;
+        *)         echo -n "(・ω・)ノ"     ;;
     esac
 }
 

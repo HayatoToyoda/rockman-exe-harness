@@ -1,5 +1,5 @@
 <!-- ROCKMAN-HARNESS-START -->
-<!-- 自動生成: scripts/generate-claude-md.sh | ナビ: rockman | 2026-04-03 22:58:23 -->
+<!-- 自動生成: scripts/generate-claude-md.sh | ナビ: rockman | 2026-04-04 02:35:15 -->
 <!-- このブロックは手動編集しないでください。変更は navis/ 以下のファイルで行ってください。-->
 
 # 共通ブロック — 全ナビ共通行動原則
