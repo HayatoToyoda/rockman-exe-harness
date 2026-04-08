@@ -1,23 +1,13 @@
 #!/bin/bash
 # SessionStart フック — ジャックイン演出 + デフォルトナビ初期化
 
-RESET=$'\033[0m'
-BOLD=$'\033[1m'
-CYAN=$'\033[96m'
-DIM=$'\033[2m'
-
-# プロジェクトルート取得
-PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/navi.sh"
 
 # ── ナビ初期化 ──────────────────────────────────────────
-STATE_FILE="$PROJECT_ROOT/.claude/navi-state.json"
+STATE_FILE="$(get_state_file)"
 if [[ ! -f "$STATE_FILE" ]]; then
-    python3 -c "
-import json
-data = {'current_navi': 'rockman', 'session_navi': 'rockman'}
-with open('$STATE_FILE', 'w') as f:
-    json.dump(data, f, ensure_ascii=False, indent=2)
-" 2>/dev/null
+    write_navi_state "rockman" "rockman"
 fi
 
 # ── アスキーアート ─────────────────────────────────────

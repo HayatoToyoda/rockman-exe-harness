@@ -60,7 +60,11 @@ class HarnessSession {
    * セッション停止
    */
   stop() {
-    this._pm.kill(PROCESS_ID);
+    try {
+      this._pm.kill(PROCESS_ID);
+    } catch {
+      // プロセスが既に終了している場合は無視
+    }
     this._ws.broadcast({ type: 'session_end' });
     this._proc = null;
     this._lineBuffer = '';
@@ -164,13 +168,15 @@ class HarnessSession {
     if (nextNavi !== this._currentNavi) {
       this._currentNavi = nextNavi;
       const naviData = NAVIS[nextNavi];
-      this._ws.broadcast({
-        type: 'navi_switch',
-        navi: nextNavi,
-        label: naviData.label,
-        face: naviData.face,
-        color: naviData.color,
-      });
+      if (naviData) {
+        this._ws.broadcast({
+          type: 'navi_switch',
+          navi: nextNavi,
+          label: naviData.label,
+          face: naviData.face,
+          color: naviData.color,
+        });
+      }
     }
 
     this._ws.broadcast({

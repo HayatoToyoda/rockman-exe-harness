@@ -1,11 +1,11 @@
-import { useNaviStore, NAVI_CONFIG } from '../store/naviStore'
+import { useNaviStore, getNaviConfig } from '../store/naviStore'
 
 export default function ToolIndicator() {
   const { activeTool } = useNaviStore()
 
   if (!activeTool) return null
 
-  const naviConfig = NAVI_CONFIG[activeTool.navi] ?? NAVI_CONFIG.rockman
+  const naviConfig = getNaviConfig(activeTool.navi)
 
   return (
     <div

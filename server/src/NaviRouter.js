@@ -11,6 +11,20 @@
  * 3. tool: WebFetch/WebSearch           → glide
  * default: rockman
  */
+
+/** Bash コマンドのルーティングルール */
+const BASH_ROUTES = [
+  { navi: 'roll',      pattern: /pytest|jest|\btest\b/ },
+  { navi: 'searchman', pattern: /\bgrep\b|\bfind\b|\brg\b|\.log/ },
+  { navi: 'kernel',    pattern: /terraform|kubectl|docker|aws|gcloud/ },
+  { navi: 'blues',     pattern: /git\s+(diff|log)/ },
+  { navi: 'numberman', pattern: /\btime\b|benchmark|profile/ },
+];
+
+const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
+const WEB_TOOLS = new Set(['WebFetch', 'WebSearch']);
+const FILE_SCAN_TOOLS = new Set(['Read', 'Glob']);
+
 class NaviRouter {
   /**
    * @param {string} toolName  - ツール名 (例: 'Bash', 'Write', 'Read')
@@ -18,14 +32,15 @@ class NaviRouter {
    * @returns {string} ナビキー
    */
   route(toolName, toolInput) {
-    // 優先度1: file_path に機密ファイルパターン
     const filePath = toolInput.file_path || toolInput.path || '';
+
+    // 優先度1: file_path に機密ファイルパターン
     if (this._isSensitivePath(filePath)) {
       return 'shadowman';
     }
 
     // 優先度2: Write/Edit系ツール
-    if (['Write', 'Edit', 'MultiEdit'].includes(toolName)) {
+    if (WRITE_TOOLS.has(toolName)) {
       return 'rockman';
     }
 
@@ -35,12 +50,12 @@ class NaviRouter {
     }
 
     // 優先度3: Read(大ファイル)/Glob
-    if (toolName === 'Read' || toolName === 'Glob') {
+    if (FILE_SCAN_TOOLS.has(toolName)) {
       return 'gutsman';
     }
 
     // 優先度3: Web系
-    if (toolName === 'WebFetch' || toolName === 'WebSearch') {
+    if (WEB_TOOLS.has(toolName)) {
       return 'glide';
     }
 
@@ -67,32 +82,9 @@ class NaviRouter {
    */
   _routeBash(command) {
     const cmd = command.toLowerCase();
-
-    // テスト系: pytest/jest/test
-    if (/pytest|jest|\btest\b/.test(cmd)) {
-      return 'roll';
+    for (const { navi, pattern } of BASH_ROUTES) {
+      if (pattern.test(cmd)) return navi;
     }
-
-    // ログ・検索系: grep/find/rg/ログ
-    if (/\bgrep\b|\bfind\b|\brg\b|\.log/.test(cmd)) {
-      return 'searchman';
-    }
-
-    // インフラ系: terraform/kubectl/docker/aws/gcloud
-    if (/terraform|kubectl|docker|aws|gcloud/.test(cmd)) {
-      return 'kernel';
-    }
-
-    // Git差分系: git diff/git log
-    if (/git\s+(diff|log)/.test(cmd)) {
-      return 'blues';
-    }
-
-    // 計測系: time/benchmark/profile
-    if (/\btime\b|benchmark|profile/.test(cmd)) {
-      return 'numberman';
-    }
-
     return 'rockman';
   }
 }

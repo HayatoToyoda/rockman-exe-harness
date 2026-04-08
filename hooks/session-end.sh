@@ -1,10 +1,8 @@
 #!/bin/bash
 # SessionEnd フック — ジャックアウト演出
 
-RESET=$'\033[0m'
-BOLD=$'\033[1m'
-CYAN=$'\033[96m'
-DIM=$'\033[2m'
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/navi.sh"
 
 sleep 0.3
 echo ""

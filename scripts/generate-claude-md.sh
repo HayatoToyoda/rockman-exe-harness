@@ -9,8 +9,8 @@
 #   - マーカーブロック外のユーザー記述は一切触らない
 
 PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+source "$PROJECT_ROOT/hooks/lib/navi.sh"
 
-VALID_NAVIS="rockman roll blues gutsman forte glide numberman searchman kernel shadowman"
 MARKER_START="<!-- ROCKMAN-HARNESS-START -->"
 MARKER_END="<!-- ROCKMAN-HARNESS-END -->"
 
@@ -18,21 +18,11 @@ MARKER_END="<!-- ROCKMAN-HARNESS-END -->"
 NAVI="$1"
 
 if [[ -z "$NAVI" ]]; then
-    STATE_FILE="$PROJECT_ROOT/.claude/navi-state.json"
-    if [[ -f "$STATE_FILE" ]]; then
-        NAVI=$(python3 -c "
-import json
-with open('$STATE_FILE') as f:
-    d = json.load(f)
-print(d.get('session_navi', 'rockman'))
-" 2>/dev/null || echo "rockman")
-    else
-        NAVI="rockman"
-    fi
+    NAVI=$(session_navi)
 fi
 
 # バリデーション
-if ! echo "$VALID_NAVIS" | grep -qw "$NAVI"; then
+if ! is_valid_navi "$NAVI"; then
     echo "エラー: 不明なナビ '$NAVI'" >&2
     echo "使用可能: $VALID_NAVIS" >&2
     exit 1
@@ -77,26 +67,26 @@ if [[ ! -f "$OUTPUT" ]]; then
 fi
 
 # 既存マーカーブロックがあるか確認
+export HARNESS_BLOCK
 if grep -q "$MARKER_START" "$OUTPUT"; then
     # マーカー間を差し替え（python3 で安全に処理）
-    python3 - <<PYEOF
-import re, sys
+    python3 -c "
+import re, sys, os
 
-with open('$OUTPUT', 'r') as f:
+output_path = sys.argv[1]
+marker_start = sys.argv[2]
+marker_end = sys.argv[3]
+new_block = os.environ['HARNESS_BLOCK']
+
+with open(output_path, 'r') as f:
     content = f.read()
 
-marker_start = '$MARKER_START'
-marker_end   = '$MARKER_END'
-
-# マーカーブロックを新しいブロックで置換
 pattern = re.escape(marker_start) + r'.*?' + re.escape(marker_end)
-new_block = '''$HARNESS_BLOCK'''
-
 new_content = re.sub(pattern, new_block, content, flags=re.DOTALL)
 
-with open('$OUTPUT', 'w') as f:
+with open(output_path, 'w') as f:
     f.write(new_content)
-PYEOF
+" "$OUTPUT" "$MARKER_START" "$MARKER_END"
     echo "CLAUDE.md のハーネスブロックを更新しました (ナビ: $NAVI)"
 else
     # マーカーなし → 末尾に追記
