@@ -1,4 +1,4 @@
-import { NAVI_CONFIG } from '../store/naviStore'
+import { getNaviConfig } from '../store/naviStore'
 
 export default function ChatBubble({ message }) {
   const { role, content, navi, input } = message
@@ -12,8 +12,18 @@ export default function ChatBubble({ message }) {
     )
   }
 
+  if (role === 'system') {
+    return (
+      <div className="bubble bubble--system">
+        <span>{content}</span>
+      </div>
+    )
+  }
+
+  // tool / navi / assistant — すべてナビ情報を使う
+  const naviConfig = getNaviConfig(navi)
+
   if (role === 'tool') {
-    const naviConfig = NAVI_CONFIG[navi] ?? NAVI_CONFIG.rockman
     return (
       <div className="bubble bubble--tool" style={{ '--navi-color': naviConfig.color }}>
         <div className="bubble__navi-head">
@@ -33,16 +43,7 @@ export default function ChatBubble({ message }) {
     )
   }
 
-  if (role === 'system') {
-    return (
-      <div className="bubble bubble--system">
-        <span>{content}</span>
-      </div>
-    )
-  }
-
   // navi / assistant
-  const naviConfig = NAVI_CONFIG[navi] ?? NAVI_CONFIG.rockman
   return (
     <div className="bubble bubble--navi" style={{ '--navi-color': naviConfig.color }}>
       <div className="bubble__navi-head">

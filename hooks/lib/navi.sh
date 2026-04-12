@@ -1,24 +1,17 @@
 #!/bin/bash
-# ナビ共通ライブラリ — 全フックから source して使う
+# ナビ共通ライブラリ — 全フック・スクリプトから source して使う
 
+# ── ANSI エスケープ ──────────────────────────────────────
 RESET=$'\033[0m'
 BOLD=$'\033[1m'
 DIM=$'\033[2m'
+CYAN=$'\033[96m'
+
+# ── 有効ナビ一覧（単一ソース） ──────────────────────────
+VALID_NAVIS="rockman roll blues gutsman forte glide numberman searchman kernel shadowman"
 
 # ── ナビ定義（原作カラー準拠） ────────────────────────────
 # カラーコード: RGB ANSI エスケープ \033[38;2;R;G;Bm
-# ロックマン  #4A90D9  →  74,144,217
-# ロール     #E8559A  → 232, 85,154
-# ブルース   #CC1100  → 204, 17,  0
-# ガッツマン  #D4872C  → 212,135, 44
-# フォルテ   #550099  →  85,  0,153
-# グライド   #00AACC  →   0,170,204
-# ナンバーマン #CC8800  → 204,136,  0
-# サーチマン  #2D7D2D  →  45,125, 45
-# カーネル   #AA2222  → 170, 34, 34
-# シャドーマン #444466  →  68, 68,102
-
-# インライン定義（bash 3.x 互換）
 ROCKMAN_COLOR=$'\033[38;2;74;144;217m'
 ROLL_COLOR=$'\033[38;2;232;85;154m'
 BLUES_COLOR=$'\033[38;2;204;17;0m'
@@ -31,6 +24,39 @@ KERNEL_COLOR=$'\033[38;2;170;34;34m'
 SHADOWMAN_COLOR=$'\033[38;2;68;68;102m'
 
 # ── ヘルパー関数 ─────────────────────────────────────────
+
+# プロジェクトルートを取得
+project_root() {
+    git rev-parse --show-toplevel 2>/dev/null || pwd
+}
+
+# 状態ファイルパスを返す（重複排除）
+get_state_file() {
+    echo "$(project_root)/.claude/navi-state.json"
+}
+
+# ナビキーのバリデーション
+is_valid_navi() {
+    echo "$VALID_NAVIS" | grep -qw "$1"
+}
+
+# 日本語名 → キー名のエイリアス解決
+resolve_navi_alias() {
+    case "$1" in
+        ロックマン|rockman)     echo "rockman"   ;;
+        ロール|roll)            echo "roll"      ;;
+        ブルース|blues)         echo "blues"     ;;
+        ガッツマン|gutsman)     echo "gutsman"   ;;
+        フォルテ|forte)         echo "forte"     ;;
+        グライド|glide)         echo "glide"     ;;
+        ナンバーマン|numberman) echo "numberman" ;;
+        サーチマン|searchman)   echo "searchman" ;;
+        カーネル|kernel)        echo "kernel"    ;;
+        シャドーマン|shadowman) echo "shadowman" ;;
+        *)                      echo ""          ;;
+    esac
+}
+
 navi_color() {
     local key="$1"
     case "$key" in
@@ -82,39 +108,43 @@ navi_face() {
     esac
 }
 
-# 現在ナビを取得（状態ファイルから）
-current_navi() {
+# 状態ファイルから指定キーを取得（内部用）
+_read_navi_state() {
+    local key="$1"
     local state_file
-    state_file="$(git rev-parse --show-toplevel 2>/dev/null)/.claude/navi-state.json"
+    state_file="$(get_state_file)"
     if [[ -f "$state_file" ]]; then
-        python3 -c "import json,sys; d=json.load(open('$state_file')); print(d.get('current_navi','rockman'))" 2>/dev/null || echo "rockman"
+        python3 -c "
+import json, sys
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+print(d.get(sys.argv[2], 'rockman'))
+" "$state_file" "$key" 2>/dev/null || echo "rockman"
     else
         echo "rockman"
     fi
+}
+
+current_navi() {
+    _read_navi_state "current_navi"
 }
 
 session_navi() {
-    local state_file
-    state_file="$(git rev-parse --show-toplevel 2>/dev/null)/.claude/navi-state.json"
-    if [[ -f "$state_file" ]]; then
-        python3 -c "import json,sys; d=json.load(open('$state_file')); print(d.get('session_navi','rockman'))" 2>/dev/null || echo "rockman"
-    else
-        echo "rockman"
-    fi
+    _read_navi_state "session_navi"
 }
 
-# 状態ファイルに書き込む
+# 状態ファイルに書き込む（sys.argv 経由で安全に値を渡す）
 write_navi_state() {
     local current="$1"
     local session="$2"
     local state_file
-    state_file="$(git rev-parse --show-toplevel 2>/dev/null)/.claude/navi-state.json"
+    state_file="$(get_state_file)"
     python3 -c "
-import json
-data = {'current_navi': '$current', 'session_navi': '$session'}
-with open('$state_file', 'w') as f:
+import json, sys
+data = {'current_navi': sys.argv[1], 'session_navi': sys.argv[2]}
+with open(sys.argv[3], 'w') as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
-" 2>/dev/null
+" "$current" "$session" "$state_file" 2>/dev/null
 }
 
 # ナビ切替メッセージを表示

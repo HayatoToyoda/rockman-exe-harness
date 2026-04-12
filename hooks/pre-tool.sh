@@ -19,47 +19,38 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/navi.sh"
 
-# ── stdin から JSON 読み込み ────────────────────────────
+# ── stdin から JSON を1回だけパースして全フィールド抽出 ───
 TOOL_JSON=$(cat)
 
-# python3 で必要フィールドを抽出
-read -r TOOL_NAME FILE_PATH BASH_COMMAND <<< "$(python3 - <<PYEOF
-import json, sys
-try:
-    d = json.loads('''$TOOL_JSON''')
-except Exception:
-    # ヒアドキュメントのエスケープ問題対策: stdin から再度読む
-    import subprocess, os
-    d = {}
+# stdin 経由で安全にパース（文字列補間なし）
+eval "$(echo "$TOOL_JSON" | python3 -c "
+import json, sys, shlex
 
+d = json.load(sys.stdin)
 inp = d.get('tool_input', {})
+
 tool = d.get('tool_name', '')
 file_path = inp.get('file_path', inp.get('path', ''))
-command   = inp.get('command', '')
-print(tool, '|||', file_path, '|||', command)
-PYEOF
-)"
+command = inp.get('command', '')
+limit = inp.get('limit', 0)
 
-# パース失敗時の安全策
-if [[ -z "$TOOL_NAME" ]]; then
-    TOOL_NAME=$(echo "$TOOL_JSON" | python3 -c "
-import json,sys
-d=json.load(sys.stdin)
-inp = d.get('tool_input',{})
-print(d.get('tool_name',''), '|||', inp.get('file_path', inp.get('path','')), '|||', inp.get('command',''))
-" 2>/dev/null || echo "|||||||")
-    IFS='|||' read -r TOOL_NAME FILE_PATH BASH_COMMAND <<< "$TOOL_NAME"
-fi
-
-TOOL_NAME=$(echo "$TOOL_NAME" | xargs)
-FILE_PATH=$(echo "$FILE_PATH" | xargs)
-BASH_COMMAND=$(echo "$BASH_COMMAND" | xargs)
+print(f'TOOL_NAME={shlex.quote(tool)}')
+print(f'FILE_PATH={shlex.quote(file_path)}')
+print(f'BASH_COMMAND={shlex.quote(command)}')
+print(f'READ_LIMIT={shlex.quote(str(limit))}')
+" 2>/dev/null)" || {
+    TOOL_NAME=""
+    FILE_PATH=""
+    BASH_COMMAND=""
+    READ_LIMIT="0"
+}
 
 # ── ナビ判定ロジック ────────────────────────────────────
 determine_navi() {
     local tool="$1"
     local path="$2"
     local cmd="$3"
+    local limit="$4"
 
     # 優先1: 機密ファイル
     if echo "$path $cmd" | grep -qiE '\.env($|[^a-z])|secret|credential'; then
@@ -92,12 +83,6 @@ determine_navi() {
 
     # 優先3: Read（大ファイル想定: limit未指定 or limit>500）
     if [[ "$tool" == "Read" ]]; then
-        local limit
-        limit=$(echo "$TOOL_JSON" | python3 -c "
-import json,sys
-d=json.load(sys.stdin)
-print(d.get('tool_input',{}).get('limit', 0))
-" 2>/dev/null || echo "0")
         if [[ "$limit" -eq 0 || "$limit" -gt 500 ]]; then
             echo "gutsman"; return
         fi
@@ -118,7 +103,7 @@ print(d.get('tool_input',{}).get('limit', 0))
 }
 
 # ── ナビ決定 → 表示 → 状態更新 ─────────────────────────
-NEXT_NAVI=$(determine_navi "$TOOL_NAME" "$FILE_PATH" "$BASH_COMMAND")
+NEXT_NAVI=$(determine_navi "$TOOL_NAME" "$FILE_PATH" "$BASH_COMMAND" "$READ_LIMIT")
 
 # 変化があれば表示
 PREV_NAVI=$(current_navi)

@@ -3,7 +3,7 @@ import { useNaviStore } from '../store/naviStore'
 import ChatBubble from './ChatBubble'
 
 export default function ChatView() {
-  const { messages, addMessage, activeNavi } = useNaviStore()
+  const { messages, addMessage } = useNaviStore()
   const [inputText, setInputText] = useState('')
   const bottomRef = useRef(null)
 

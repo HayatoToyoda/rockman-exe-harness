@@ -43,10 +43,13 @@ class ProcessManager {
   /**
    * プロセスを停止する
    * @param {string} id
+   * @throws {Error} プロセスが見つからない場合
    */
   kill(id) {
     const proc = this._processes.get(id);
-    if (!proc) return;
+    if (!proc) {
+      throw new Error(`Process '${id}' not found`);
+    }
     proc.kill('SIGTERM');
     this._processes.delete(id);
   }

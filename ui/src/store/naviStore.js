@@ -53,38 +53,36 @@ export const NAVI_CONFIG = {
   },
 }
 
+/** ナビ設定を安全に取得する */
+export function getNaviConfig(naviName) {
+  return NAVI_CONFIG[naviName] ?? NAVI_CONFIG.rockman
+}
+
+let switchTimerId = null
+let toolClearTimerId = null
+
 export const useNaviStore = create((set, get) => ({
-  // 現在のアクティブナビ
   activeNavi: 'rockman',
-
-  // 会話メッセージ一覧
   messages: [],
-
-  // アクティブツール（ToolIndicator用）
   activeTool: null,
-
-  // WebSocket 接続状態
   wsConnected: false,
-
-  // ナビ切替アニメーション中フラグ
   isSwitching: false,
 
-  // ナビを切り替える
   switchNavi: (naviName) => {
     if (!NAVI_CONFIG[naviName]) return
+    clearTimeout(switchTimerId)
     set({ isSwitching: true })
-    setTimeout(() => {
+    switchTimerId = setTimeout(() => {
       set({ activeNavi: naviName, isSwitching: false })
     }, 500)
   },
 
-  // メッセージを追加する
   addMessage: (message) => {
     set((state) => ({
       messages: [
         ...state.messages,
         {
-          id: Date.now() + Math.random(),
+          id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
           timestamp: new Date().toISOString(),
           ...message,
         },
@@ -92,12 +90,11 @@ export const useNaviStore = create((set, get) => ({
     }))
   },
 
-  // ツール使用を設定する
   setActiveTool: (tool) => {
+    clearTimeout(toolClearTimerId)
     set({ activeTool: tool })
     if (tool) {
-      // 3秒後にクリア
-      setTimeout(() => {
+      toolClearTimerId = setTimeout(() => {
         if (get().activeTool === tool) {
           set({ activeTool: null })
         }

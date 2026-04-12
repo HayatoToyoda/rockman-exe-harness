@@ -1,8 +1,8 @@
-import { useNaviStore, NAVI_CONFIG } from '../store/naviStore'
+import { useNaviStore, getNaviConfig } from '../store/naviStore'
 
 export default function NaviPanel() {
   const { activeNavi, isSwitching } = useNaviStore()
-  const config = NAVI_CONFIG[activeNavi] ?? NAVI_CONFIG.rockman
+  const config = getNaviConfig(activeNavi)
 
   return (
     <div
